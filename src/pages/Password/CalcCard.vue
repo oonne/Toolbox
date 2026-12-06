@@ -62,17 +62,32 @@ const onCalc = () => {
   const lower = 'abcdefghjkmnpqrstuvwxyz';
   const punctuation = '@#%';
 
-  const character = `${checkNum.value ? num : ''}${checkCaps.value ? caps : ''}${checkLower.value ? lower : ''}${checkPunctuation.value ? punctuation : ''}`;
-  if (!character.length) {
+  const checked = [
+    checkNum.value ? num : '',
+    checkCaps.value ? caps : '',
+    checkLower.value ? lower : '',
+    checkPunctuation.value ? punctuation : '',
+  ].filter((item) => !!item);
+  if (!checked.length) {
     output.value = '';
     return;
   }
 
-  let password = '';
-  for (let i = 0; i < passLength.value; i += 1) {
-    password += character.charAt(Utils.randomWithin(character.length));
+  const character = checked.join('');
+  const pick = (source: string) => source.charAt(Utils.randomWithin(source.length));
+
+  // 每种勾选的字符类型至少保证出现一次
+  const password: string[] = checked.slice(0, passLength.value).map((source) => pick(source));
+  for (let i = password.length; i < passLength.value; i += 1) {
+    password.push(pick(character));
   }
-  output.value = password;
+
+  // 打乱顺序，避免必含字符固定在前几位
+  for (let i = password.length - 1; i > 0; i -= 1) {
+    const j = Utils.randomWithin(i + 1);
+    [password[i], password[j]] = [password[j], password[i]];
+  }
+  output.value = password.join('');
 };
 </script>
 
